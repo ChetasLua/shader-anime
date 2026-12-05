@@ -55,6 +55,9 @@ agent runs. Read before starting and again before fanning out.
 
 - GLSL ES 3.00: float literals (`2.0`), no `smoothstep` with decreasing edges (write `1.0 - smoothstep(lo, hi, x)`;
   the build lints it), guard `atan(0,0)` and divisions.
+- `PI` and `TAU` are library constants: never `#define` them in a shot (`build.py` refuses it). `half` is a reserved
+  word. Compile errors quote line numbers of `build/shot.bundled.glsl`. Define a function before its first use.
+- `hash11` / `hash12` take whole numbers (cell indices); positive angles turn clockwise on screen (y is down).
 - Big constant arrays fail to compile on ANGLE: geometry lives in the data texture, keep your own tables small.
 - `layerDist` is clamped to about 60 px: glows must fade out before that. Only four layers get a distance channel
   (`"dist": true`).

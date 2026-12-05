@@ -9,7 +9,11 @@
 | Flat dark clothes look speckled | too many near-identical classes | `merge` 12 to 14, `min_area` 2.5 for that palette |
 | A leg or arm is a different shade from the body beside it | each layer chose its own palette | same `"palette"` name on every part of the figure |
 | Limbs turn brown or glow along cuts | rim light or `layerDist` read for a layer that has no distance channel (only four exist) | mark the right layers `"dist": true`; multiply rim by the body's alpha, off on cut edges |
-| A flat slab of one colour appears at a joint | `under` too wide: under-paint is only nearest colours | per-layer `"under": {"body": 46}`, as narrow as covers the joint |
+| A flat slab of one colour appears at a joint | `under` too wide: under-paint is only nearest colours | per-layer `"under": {"body": 46}`, as narrow as covers the joint; about 12 px where the nearest colour is a rim light |
+| Scrolling background shows a smeared figure-shaped patch | the background under the figure is an inpaint | mask that area as a never-painted layer with `"dist": true`, refill it from a clean strip of the same picture, scroll only the ground |
+| A face or limb in profile against flat sky loses its outline | the edge is a thin anti-aliased line | `"outline": 1.5` to `2` with `outline_color` on that layer |
+| A whole-figure mask covers a slab of background (city, flames) | GrabCut groups similar colours | cut it with colour rules or a polygon before cutting parts |
+| A coloured stroke floats in the air after a part moves | the part's rim light or ink line lay just outside its mask | grow the mask onto its own rim and ink colours |
 | Blurred smear or dark knot where a part moved away | the background behind figures is an inpaint | keep travel small, cover it (shadow, dust, speed lines), or paint over the knot in the shader |
 | Old shadow stays on the ground while the figure moves | shadow is baked into the background | mask the baked shadow as its own unused layer; cast a new one from the posed parts |
 | Mask contains sky between hair spikes or scenery between handles | whole-figure mask too generous | remove those by colour before cutting parts |
@@ -38,6 +42,9 @@
 | symptom | cause | fix |
 |---|---|---|
 | Shader fails only in the browser | ANGLE: large const arrays, reversed `smoothstep`, int literals | keep tables in the data texture, run `build.py` (it lints), float literals |
+| `'TAU' : undeclared identifier` (or `PI`) | the shot `#define`s a library constant | remove the define; the library provides both |
+| Error line number matches nothing in your file | it refers to `build/shot.bundled.glsl` | open that file at the line |
+| `no matching overloaded function` for your own function | used before it is defined | move the definition up |
 | Glow has a hard edge 60 px out | `layerDist` is clamped | fade the glow before 50 px |
 | Renders collide or the machine stalls | several headless browsers on the GPU | always go through `render.mjs` (machine-wide lock) |
 | `ffmpeg not found` | no system ffmpeg | `FFMPEG=/path/to/ffmpeg` |

@@ -1,3 +1,5 @@
+# Example only: how the walk shot's part masks were cut (colour rules + polygons after GrabCut). It reads the
+# film's key art and whole-figure masks, which are not shipped with the skill, so it does not run here as is.
 import cv2,numpy as np
 S='/tmp'; M='shots/b2r/masks/'
 img=cv2.imread('ref/gen/b2.png'); H,W=img.shape[:2]

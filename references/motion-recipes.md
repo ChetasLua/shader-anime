@@ -83,6 +83,27 @@ larger. Show the sole only on a lifted foot; a planted shoe is seen from front-a
 leg, draw the visible leg twice, mirrored about the body's centre line. Cast the long shadow from the POSED legs
 (sample the leg layers along the light direction), and mask the baked shadow out of the background first.
 
+## 4b. Running or walking in profile: solve the leg from the foot
+
+Give each foot a target every frame: planted = it moves with the scrolling ground; swinging = a path through
+toe-off, heel-up behind, knee-high passing, reach, landing (keys relative to the hip). Solve the leg from hip H and
+ankle target T with two-bone IK (thigh length A, shin length B, measured from the art), then pose the leg layer:
+
+```glsl
+vec2 d = T - H; float L = clamp(length(d), 80.0, A + B - 2.0);
+float thigh = atan(d.y, d.x) - acos(clamp((A * A + L * L - B * B) / (2.0 * A * L), -1.0, 1.0));   // knee forward, figure facing +x
+float knee  = PI - acos(clamp((A * A + B * B - L * L) / (2.0 * A * B), -1.0, 1.0));              // 0 = straight
+vec2 p = turn(root(q, f), HIP, thigh - THIGH_DRAWN, 1.0);
+p = bend(p, KNEE, ANKLE - KNEE, knee - KNEE_DRAWN, 30.0);
+p = bend(p, ANKLE, footDir, footAngle, 14.0);                  // keep a planted sole flat on the ground
+```
+
+`bend` is clean to about 0.9 rad from the drawn angle: if one leg is drawn nearly straight and must fold, paint both
+legs from the leg that is drawn bent and darken the far one; keep the unused leg as a never-painted layer so the
+background is filled under it. For a tracking shot, the hole where the figure was drawn would scroll across the
+screen as a smear: mask it as a never-painted layer with `"dist": true`, refill those pixels from a clean strip of
+the same picture, keep distant layers nearly still and scroll only the ground at run speed.
+
 ## 5. Arms: shoulder leads, elbow follows, wrist drags and flicks
 
 ```glsl

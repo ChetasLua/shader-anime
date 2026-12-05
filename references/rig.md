@@ -36,6 +36,11 @@ python3 engine/part.py IMAGE OUT.png --from masks/whole.png --sub masks/legs.png
 python3 engine/part.py IMAGE OUT.png --flood "x,y,tol;..." --ink 4 --close 5            # a flat-colour part (skin, tights, a bag)
 ```
 
+Expect to write a short `masks/make_parts.py` per shot (as in the walk example): GrabCut (`mask.py`) gets you a
+start and often swallows a slab of similar-coloured background (a lit city, flames); colour rules and polygons
+finish it. After cutting, grow each figure mask onto its own rim-light and ink colours (a few 3x3 dilations limited
+to those colours) so no outline stays behind in the background and shows as a floating stroke when the part moves.
+
 Read the `_overlay.jpg` every time. Cut limbs where clothing hides the joint (trouser top under the jacket hem,
 sleeve at the shoulder seam). Take shoe soles and other bits an older whole-figure mask missed. In `shot.json`:
 list parts back to front; give all parts of one figure the same `"palette": "name"` so their colours match exactly;

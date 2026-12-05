@@ -71,7 +71,8 @@ what traces well. Keep characters consistent with a labelled cast sheet. Save to
 ## 4. Prove one shot, show it, then fan out
 
 Pick the hardest character shot (people moving), build it yourself to the standard in `references/rig.md`, and
-send the user a short looping clip before starting the rest. This is the cheapest moment to learn that the look or
+send the user a short looping clip before starting the rest (if the brief says not to ask anything, still build
+the hardest shot first and send the clip with the final report). This is the cheapest moment to learn that the look or
 the motion is wrong; the first film made this way skipped it and had to be redone twice.
 
 What made shots pass, in order of effect: (1) a written body analysis before any code (`RIG.md`: joints measured
@@ -85,7 +86,8 @@ Per shot the loop is always: `RIG.md` (skeleton + acting plan) -> cut parts -> `
 ## 5. The rest of the shots
 
 One animator per shot, then ONE blind critic, then ONE fix pass. No second critic, no extra loops: they cost more
-than they return. Briefs and measured costs are in `references/agents.md`. Without subagents, do the same three
+than they return. A "round" is one full render plus a motion review; `--still` checks are free. Briefs and
+measured costs are in `references/agents.md`. Without subagents, do the same three
 steps yourself per shot and keep the critic step honest by reviewing only frames, not your own code.
 
 ## 6. Cut and package

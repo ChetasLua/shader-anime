@@ -13,6 +13,9 @@ so every shot gets the same words. Change `<...>` to your project's values.
 | fix pass | about 290k tokens, 10 min | |
 | 18 shots, all three stages | | 9.2M tokens, 30 min wall clock |
 
+In a cold test of this skill (3 shots, 10 s) one agent did animator and fix itself in about 45 minutes, with a
+cheaper model as critic at about 118k tokens and 70 s a shot; critics scored 5, 6 and 5.5 before the fix pass.
+
 A second critic adds about 190k tokens a shot and changed nothing that was acted on: skip it. Critic first-pass
 scores were mostly 4 to 6 out of 10; that is normal, the fix pass is where shots improve.
 
@@ -52,6 +55,7 @@ shots/<id>/qa/CRITIC.md. Project root: <root>. Frames: shots/<id>/frames/0000.jp
 They are traced illustrations posed by a shader. The goal is smooth drawn TV anime, not a moved picture.
 
 For what the shot should show, read only its entry in shots/PLAN.md. Do not read shader code or RIG.md.
+The plan counts 24 fps frames; the files are 30 fps: output frame = plan frame x 1.25 (plan f 30 = output 37 or 38).
 Judge MOTION on consecutive frames:
   python3 engine/motion.py shots/<id> --rect x,y,w,h --start N --step 1 --count 8 --tag cr_NAME
 Look at every figure (whole body, then feet, hands, head, face) and every important element at four or more

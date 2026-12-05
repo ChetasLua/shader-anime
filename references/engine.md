@@ -15,7 +15,7 @@ actions on beats. Colour is linear inside `shot()`; the engine encodes it.
 ## Workflow
 
 ```
-python3 engine/mask.py ref/X.jpg shots/ID/masks/NAME.png --rect x,y,w,h [--fg "x,y,r;..."] [--bg "x,y,r;..."] [--fill] [--keep-largest] [--close 5]
+python3 engine/mask.py ref/X.png shots/ID/masks/NAME.png --rect x,y,w,h [--fg "x,y,r;..."] [--bg "x,y,r;..."] [--fill] [--keep-largest] [--close 5]
 python3 engine/trace.py shots/ID          # shot.json + masks -> build/data.f32, consts.glsl, preview.jpg
 python3 engine/build.py shots/ID          # + shot.glsl -> build/shot.html (lints; fix every ERROR)
 node engine/render.mjs shots/ID --still 0,18,36,54     # quick stills in qa/still_NNNN.jpg
@@ -27,7 +27,8 @@ Run everything from the project root. `render.mjs` takes a machine-wide lock, so
 1080p shot renders in seconds.
 
 1. **Look at the illustration** (Read the image). Decide which parts move on their own: each becomes a layer with a
-   mask. The first layer is always the background and needs no mask. Keep it to 2–4 layers.
+   mask. The first layer is always the background and needs no mask. A figure is cut into
+   parts as in `rig.md` (often 5–10 layers); scenery that only needs paint stays in the background.
 2. **Cut masks** with `engine/mask.py` (GrabCut). Read the `_overlay.jpg` it writes and fix the mask with `--fg` /
    `--bg` discs until the edge follows the drawn outline. You may also build a mask with your own OpenCV code (colour
    thresholds, flood fill) when that is more reliable. Masks are white = layer, same size as the image.
@@ -41,8 +42,9 @@ Run everything from the project root. `render.mjs` takes a machine-wide lock, so
    - `inpaint` (background only): fills the area under the other layers so a moved figure reveals paint.
    Keep total edges under about 400k.
 4. **Write `shot.glsl`**: one function `vec3 shot(vec2 fragCoord, float t, float f)` (t seconds, f frame number).
-5. **Render stills, then the full shot. Judge motion on `qa/strip.jpg`** (8 consecutive frames) as well as
-   `qa/sheet.jpg`: look for popping, tearing at mask seams, parts sliding off their joints.
+5. **Render stills, then the full shot. Judge motion with `engine/motion.py`** (consecutive full-size frames of each
+   figure, plus `qa/motion.jpg` for dead areas): look for popping, tearing at mask seams, parts sliding off their
+   joints. `--still` checks are free; a "round" is one full render plus a motion review.
 
 ## Shader API (engine/engine.glsl)
 
@@ -55,6 +57,19 @@ float boxMask(vec2 p, vec2 lo, vec2 hi, float feather);
 float ellipseMask(vec2 p, vec2 c, vec2 r, float feather);
 vec3  over(vec3 dst, vec4 src);               // composite
 float ramp(float f, float a, float b);        // eased 0..1 between frames a and b
+// deformers (inverse maps; details and use in rig.md and motion-recipes.md)
+vec2  bend(vec2 p, vec2 joint, vec2 dir, float ang, float soft);     // elbow, knee, wrist, neck, waist inside one layer
+vec2  stretch(vec2 p, vec2 pivot, vec2 s, float w);                  // squash and stretch about a pivot
+vec2  sway(vec2 p, vec2 root, float len, float ang, float w);        // hair, cloth, straps: more turn further out
+vec2  slide(vec2 p, vec2 c, vec2 r, vec2 d);                         // features across a head; an iris in an eye
+vec2  jaw(vec2 p, vec2 c, vec2 r, float open);                       // talking, laughing
+vec2  lidSrc(vec2 p, vec2 c, vec2 r, float tilt, float open, float up);   // blink: lid cloned from the layer's own skin
+float lashLine(vec2 p, vec2 c, vec2 r, float tilt, float open, float e);  // ... and its one lash line
+vec4  celShape(float d, vec3 fill, vec3 inkCol, float inkW, float e);     // draw a signed-distance shape cel-style
+// timing
+float snap(float f, float a, float n);   float bump(float f, float a, float n);     // overshoot step; 0 -> 1 -> 0
+float spring(float f, float a, float hz, float damp);  float jiggle(float f, float a, float hz, float damp);
+float blinkCurve(float f, float every, float seed);    float on2s(float f);
 ```
 
 Layer ids are constants named from shot.json: `L_BG`, `L_<NAME>`. Reference coordinates are the image's own pixels,
@@ -63,10 +78,16 @@ bundled by name: `fbm` (about −1..1), `valueNoise` (0..1), `gradientNoise`, `h
 `srgbToLinear`, `luminance`, `mixOklab`, `sdCircle`, `sdSegment`, `smin`, and more: see
 `engine/vendor/references/library-index.md`. Optional `#define SHOT_GRAIN 0.02` and `#define SHOT_VIGNETTE 0.3`.
 
+**Angles.** Reference coordinates are y down, so a positive angle in `turn`, `bend` and `sway` turns a part clockwise
+on screen; `atan(d.y, d.x)` of a y-down vector uses the same sense. **Hashes.** `hash11` and `hash12` take cell
+indices: pass whole numbers (`floor(x)`, `n * 7.0 + 3.0`), fractions collapse to the same value. **Names.** `PI` and
+`TAU` are library constants: use them, never `#define` them. Compile errors quote line numbers of
+`build/shot.bundled.glsl`, not of your `shot.glsl`.
+
 **Camera.** The frame is 16:9 and the illustrations are tall. `viewH` is how many reference pixels the frame is
 tall; the frame is `viewH * 16/9` wide. A view wider than the image shows nothing beyond its edges, so either stay
-inside the image (`viewH <= REF_SIZE.x * 9/16`) or fill the sides yourself (b4 mirrors and dims the background).
-Move the camera: push in, tilt along the figure, cut on beats. Every shot needs camera life.
+inside the image (`viewH <= REF_SIZE.x * 9/16`) or fill the sides yourself (mirror and dim the background beyond its edge). The camera supports the acting:
+animate the figure first (`rig.md`), then add a push, a drift or a cut on a beat.
 
 **Posing.** To move a part, paint its layer at a *source* position: start from `p = q`, then
 `p = turn(p, joint, angle, weight)` for each joint, torso outward, where `weight` is a soft mask of the part
@@ -95,7 +116,8 @@ Key art made for this pipeline (see `key-art.md`) is 1920×1080, flat cel anime 
 `viewH = 1080.0` at `center = (960, 540)` shows the whole picture; anything smaller is a push-in. Do not show beyond
 the image edges (`viewH <= 1080`, and keep the window inside 0..1920 × 0..1080), so camera moves are pushes, drifts
 and pans inside the picture. Give each moving character or object its own masked layer so it keeps its own colour
-classes (one layer for the whole image loses skin tones); at most 4 masked layers. Typical cel settings: `k` 16–24,
+classes (one layer for the whole image loses skin tones); up to four layers can carry a distance channel
+(`"dist": true`). Typical cel settings: `k` 16–24,
 `eps` 0.5, `min_area` 2, `merge` 6, `outline` 0 (the art already has ink lines). A full 1080p image traces in about
 10 s; anything up to about 450k edges is fine.
 
@@ -117,8 +139,6 @@ Part lengths at 30 fps rarely divide evenly (18 f = 22.5 frames): after joining,
 A single-cut shot is built directly in `shots/<id>/` as before. Either way the result must be exactly the shot's
 output frame count in `shots/<id>/frames/` plus `shots/<id>/<id>.mp4`.
 
-Things a traced layer cannot do: change a drawn expression, open closed eyes, or bend a limb far. Use what works:
-slide, scale, rotate and squash whole layers; cover or reveal parts with masks and flat colour; flash, shake, zoom,
-speed lines, glows, particles; cut between images. A reveal can be a mask that grows, an inversion, or a silhouette
-(paint the layer's coverage in one flat colour) that fills in.
-
+One traced drawing holds one pose. Bend, turn and slide parts with the deformers in `rig.md`; draw what the drawing
+lacks (`rig.md` 2b); cut to a second picture only for a change of view. A reveal can be a mask that grows, an
+inversion, or a silhouette (paint the layer's coverage in one flat colour) that fills in.
