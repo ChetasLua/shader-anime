@@ -24,8 +24,8 @@ Project root: <root> (run every command from there). Your shot: shots/<id> : <wh
 24 fps, rendered at 30 fps (<N*1.25> output frames). <If parts: "It is built as parts p1, p2 ... joined with
 python3 engine/join.py shots/<id> p1 p2 ...">
 
-Read first, fully: <skill>/references/engine.md and <skill>/references/rig.md (your brief and your acceptance
-test), then the shot's entry in shots/PLAN.md. Look at the art with gridded zooms (engine/part.py --view).
+Read first, fully: <skill>/references/engine.md, <skill>/references/rig.md (your brief and your acceptance
+test) and <skill>/references/motion-recipes.md (patterns to start from; troubleshooting.md when stuck), then the shot's entry in shots/PLAN.md. Look at the art with gridded zooms (engine/part.py --view).
 <skill>/examples/walk shows the mechanics; do not copy its motion.
 
 Build the shot to that standard:
@@ -72,7 +72,8 @@ ranked by damage, each with figure, frame numbers, what you see and the change i
 
 ```
 You are the animator finishing shots/<id> (project root <root>). A blind critic reviewed it: read
-shots/<id>/qa/CRITIC.md in full, then <skill>/references/rig.md, shots/<id>/RIG.md and the shot's code.
+shots/<id>/qa/CRITIC.md in full, then <skill>/references/rig.md, motion-recipes.md and troubleshooting.md,
+shots/<id>/RIG.md and the shot's code.
 Fix every fault, worst first; keep what the critic says works. Where a fault comes from stretching one drawing
 into a pose it does not contain, draw the missing piece at the art's level instead of warping harder. Keep frame
 count, cuts, beats, palette. One render-and-review round; a second only if a fix visibly failed. Update RIG.md.

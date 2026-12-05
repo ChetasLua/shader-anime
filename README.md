@@ -41,6 +41,8 @@ python3 engine/final.py && python3 engine/film_html.py
 | `references/dos-and-donts.md` | every expensive mistake the first film made, as a do / don't table |
 | `references/key-art.md` | using your own images, or prompting a generator so the art traces well |
 | `references/engine.md`, `references/rig.md` | the shot engine and how to animate characters with it |
+| `references/motion-recipes.md` | GLSL patterns for body animation, physics and interaction that passed review |
+| `references/troubleshooting.md` | symptom, cause, fix for every failure met on the first film |
 | `references/agents.md` | animator / critic / fix briefs and measured token costs |
 | `engine/` | tracer, part cutter, shader engine, headless renderer, motion review, film cut, one-file HTML packer |
 | `examples/walk/` | a finished three-character walk rig (shader, layer list, rig notes; no art) |

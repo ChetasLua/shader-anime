@@ -31,6 +31,8 @@ Read the reference that matches the step you are on; do not load them all up fro
 | `references/key-art.md` | getting pictures: the user's own, or prompts for a generator |
 | `references/engine.md` | writing any shot: commands, `shot.json`, shader API |
 | `references/rig.md` | any shot with a figure: cutting parts, deformers, what "animated" means, how to review |
+| `references/motion-recipes.md` | writing the motion: hip driver and delay chain, feet, arms, cloth, faces, hits, interaction, effects (with GLSL) |
+| `references/troubleshooting.md` | something looks or goes wrong: symptom, cause, fix for every failure met so far |
 | `references/agents.md` | more than about three shots: animator / critic / fix briefs, cost figures |
 | `examples/walk/` | a finished rig to learn the mechanics from (three people walking toward the camera) |
 
@@ -72,6 +74,11 @@ Pick the hardest character shot (people moving), build it yourself to the standa
 send the user a short looping clip before starting the rest. This is the cheapest moment to learn that the look or
 the motion is wrong; the first film made this way skipped it and had to be redone twice.
 
+What made shots pass, in order of effect: (1) a written body analysis before any code (`RIG.md`: joints measured
+from the art, acting on a frame timeline); (2) one hip driver per character with everything else reading it late;
+(3) parts cut where clothing hides the joint, sharing one palette; (4) missing poses drawn at the art's level, not
+warped; (5) a blind critic looking at consecutive frames, then one fix pass.
+
 Per shot the loop is always: `RIG.md` (skeleton + acting plan) -> cut parts -> `trace.py` -> `shot.glsl` ->
 `build.py` -> `render.mjs` -> look at consecutive frames with `motion.py` -> fix.
 
@@ -103,7 +110,8 @@ are. Name the weakest shots. Never call motion "smooth" from stills.
 1. The user's pictures are the target. Do not trace something you derived from them.
 2. Animate characters, not cameras. A layer that only slides, scales or shakes reads as a cut-out.
 3. Every figure moves its whole body on its own clock; motion starts at the hips and arrives late at head, hair,
-   cloth and props.
+   cloth and props. Feet are planted or swinging, never sliding. Figures react to each other a few frames late.
+   The patterns that passed review are in `references/motion-recipes.md`: start from them.
 4. What one drawing does not contain (a planted shoe, a shut eye) must be drawn in code at the art's level of
    detail, or coaxed out of the traced part. Never swap in a simpler drawing.
 5. Judge consecutive full-size frames. Contact sheets hide every motion fault.
